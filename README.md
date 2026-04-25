@@ -19,6 +19,7 @@ Minimal, production-structured MVP for learning **batch image processing**, **as
 | `web/` | Next.js UI (App Router, Tailwind) |
 | `docker-compose.yml` | Postgres + API + web (optional `.env` for ports) |
 | `docs/learning.md` | Interview-oriented system design notes |
+| `docs/image-batch-upload-and-nonblocking-ui.md` | Batched uploads and responsive UI during processing |
 
 ## Prerequisites
 
