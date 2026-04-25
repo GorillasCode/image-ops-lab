@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum BatchStatus {
+  draft
+  processing
+  completed
+}
+
+enum ImageStatus {
+  pending
+  processing
+  done
+  failed
+}
+
+enum JobStatus {
+  pending
+  running
+  completed
+}
+
+model Batch {
+  id        String      @id @default(uuid())
+  name      String
+  status    BatchStatus @default(draft)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  images    Image[]
+  jobs      Job[]
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model Image {
+  id            String      @id @default(uuid())
+  batchId       String
+  batch         Batch       @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  filename      String
+  size          Int
+  originalPath  String
+  processedPath String?
+  status        ImageStatus @default(pending)
+  metadata      Json?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([batchId])
+  @@index([batchId, status])
+}
+
+model Job {
+  id          String    @id @default(uuid())
+  batchId     String
+  batch       Batch     @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  status      JobStatus @default(pending)
+  progress    Int       @default(0)
+  startedAt   DateTime?
+  completedAt DateTime?
+  errorLog    String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([batchId])
+  @@index([status])
+}
